@@ -1,0 +1,6 @@
+{
+  "displayName": "KCM 用量监控",
+  "shortDescription": "Kimi Code 额度、Token 消耗与上下文续命面板",
+  "longDescription": "提供桌面左栏额度与今日消耗面板、模型与用量看板、会话续命提示与交接文档。通过官方设置开关控制桌面面板、入口与提示的显隐与恢复；统计在本地完成，不上传会话内容。",
+  "developerName": "十叶"
+}

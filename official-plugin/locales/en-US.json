@@ -1,0 +1,6 @@
+{
+  "displayName": "KCM Usage Monitor",
+  "shortDescription": "Kimi Code quota, token usage and context continuation panel",
+  "longDescription": "Provides the desktop sidebar quota and today-usage panel, the Models & Usage dashboard, continuation hints and handoff drafts. The official settings toggle shows or hides the desktop UI. Statistics stay local and session content is never uploaded.",
+  "developerName": "十叶"
+}

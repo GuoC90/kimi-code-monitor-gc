@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "repo": "https://github.com/bfjnbvf/kimi-code-monitor",
+  "components": {
+    "skill": {
+      "version": "15.1.5",
+      "url": "https://raw.githubusercontent.com/bfjnbvf/kimi-code-monitor/main/releases/skill/kcm-skill-v15.1.5.zip",
+      "sha256": "ec1ac20585f17757c3b14ca4a5e93c288e4065fc57c456d1ab2c0949314eb534",
+      "changelog": "# 管理技能更新记录\n\n## v15.1.5（2026-12-30）\n\n- R2交叉复审修复：kcmctl install pet失败回滚保护已有宠物素材库不调用破坏性uninstall；check-update复用loadRegistry本地托管overlay使skill/panel不随上游误报可更新\n\n## v15.1.4（2026-12-30）\n\n- 真机复审R2：修复直跑install.sh手动升级补丁导致installed.json漂移后，kcmctl repair用旧登记适配器把新面板降级回旧版的问题（本地托管repair检测真值版本不一致时改走updateComponent对齐）\n\n## v15.1.3（2026-12-30）\n\n- 真机复审R1增量：新增KCM_SKILL_TARGET_DIR显式目标目录、installSkill目标不存在时新建不误rename、update --all re-exec合并前序技能结果到输出\n\n## v15.1.2（2026-12-30）\n\n- 复审修复R1：kcmctl卸载/开关/修复事务回滚与ok:false协议处理、declined记录保护、文档口径同步\n\n## v15.1.1（2026-12-23）\n\n- fork 本地托管升级：skill 与 panel 组件包固定走本地构建包源（保留上游 sha256/version 校验与快照回滚），非 fork 技能包拒绝覆盖本地技能；preview/search 仍可在线按需安装。面板体检新增组件登记版本一致性检查。\n\n## v15.1（2026-12-22）\n\n- 客户端更新后，已登记但程序文件或注入缺失的组件会明确标记为 `wiped`，避免被误判为未安装或正常关闭。\n- 新增 `repair --all`，按 `installed.json` 依次恢复已登记组件，面板优先，并保持各组件原有开关状态。\n- 修复安装文档的资产 URL 一致性测试，使其校验注册表驱动的版本、下载地址和 SHA-256 读取流程。\n\n## v15.0（2026-12-18）\n\n- 技能、面板和组件统一通过 `registry.json` 检查版本、下载产物和汇总更新说明。\n- 新增 `kcmctl.mjs` 生命周期执行器与 `installed.json` 本机状态记录。\n- 支持组件安装、开关、更新、卸载、修复、状态保持和失败回滚。\n- 技能入口按“面板安装与卸载 / 更新与修复 / 插件管理 / 问题诊断”重组，拆分卸载、修复与更新说明并移除独立话术文档；插件专属说明位于 `components/<插件ID>/reference.md`，随技能包分发。\n- 技能包只包含管理技能本体与插件说明文档，不内嵌面板、宠物、预览或搜索的程序文件与载荷；插件只在用户确认安装后按注册表 `url` 下载，安装后直接启用；`pet` 依赖 `panel`，`preview` 与 `search` 可独立安装。\n- `releases/registry.json` 改为仓库发行目录直链与内嵌最新 10 个版本 `changelog`，不再依赖 GitHub Release；运行时只读取注册表与本地 `installed.json`。\n- `installed.json` 改为统一组件状态记录（`enabled / disabled / declined`）；未安装插件询问是否安装，用户拒绝后记录为 `declined` 状态，不再重复展示当前版本。\n- 旧版升级只迁移本机已有面板与宠物的版本、开关和长期素材，不重新下载健康组件；相关代码为一次性兼容代码，后续版本删除。\n- Python 组件支持 Windows 解释器选择并预检 FTS5；全文搜索服务启动失败会中止安装，首次安装后段失败会卸载载荷并清理缓存与登记。"
+    },
+    "panel": {
+      "version": "4.0.1.38",
+      "url": "https://raw.githubusercontent.com/bfjnbvf/kimi-code-monitor/main/releases/panel/kcm-panel-v4.0.1.38.zip",
+      "sha256": "a1c6d4300cc0a97e07a9434607d406ccdb8a9d05e103bc3fc8fb369b4c349ef8",
+      "changelog": "## v4.0.1.38（2027-01-02）\n\n- 加固圆环额度偏好异步加载防覆盖并补守卫行为测试\n\n## v4.0.1.37（2027-01-02）\n\n- 桌面多账号圆环额度支持点击收缩与展开\n\n## v4.0.1.36（2026-12-30）\n\n- fresh终审阻塞项修复：bridge-feed主行fetchedAt与stale改用5h窗口独立更新时间quotaWindowFetchedAt，采样按窗口真实更新时间写样本并在时间未前进时跳过，杜绝month-only/wallet-only消息把旧5h刷新为新鲜或伪造配速样本\n\n- bridge-feed采样回退兼容：无窗口独立时间戳时保留原消息到达时间节流采样，有窗口时间戳时严格按5h真实更新时间采样\n\n## v4.0.1.35（2026-12-30）\n\n- 收敛复审收尾：controller.init入口增加destroyed直接返回守卫（destroy后直接调init不再访问已close store）\n\n## v4.0.1.34（2026-12-30）\n\n- R3闸C终审整改：bridge extraUsage显式STATUS_DISABLED状态按有效零余额更新显示（与boosterBalanceYuan口径一致）不再残留旧余额；readBillingAnchorDay的localStorage读取全部移入try内防getter抛SecurityError外泄\n\n## v4.0.1.33（2026-12-30）\n\n- R3交叉复审修复：monthWindowMs短月月末重置窗口不膨胀且支持显式anchorDay；乱序usage不回拨lastUsageTime；controller.init在destroy后迟到结果不恢复recordsMap；ledger-store close后迟到open句柄立即关闭防泄漏；部分额度响应按窗口独立刷新fetchedAt防旧5h误标新鲜且null比例不误写0；无效extraUsage不覆盖余额不压制快照；fetchWithTimeout计时器覆盖至body读取完成防json挂死卡死轮询；多账号空串pct/resetMs不误显0%与即将重置；跨窗口accumulate合并递增revision刷新图表\n\n- R3交叉复审月窗口锚点完善：monthWindowMs支持显式anchorDay并由page-view与computeMonthQuotaRisk自动透传localStorage账单日（kimiBillingAnchorDay），未设锚点保持原默认回推\n\n## v4.0.1.32（2026-12-30）\n\n- R2闸C终审整改：缓存探针启动pending计数纳入轮询签名，旧代际Promise settle递减计数后对当前连接弹窗始终重绘（仅本代际写错误），修复关闭重开弹窗按钮永久disabled\n\n## v4.0.1.31（2026-12-30）\n\n- R2交叉复审修复：逐日明细限定所选区间/小时tooltip不伪造请求数0/unpriced模型列标未计价/剪贴板native失败降级execCommand/缓存探针启动防连点/面板状态节流回切取消过期定时器/缺resetMs不误判1970触发15s轮询/月度窗口月末日短月钳制/子代理成员去重\n\n## v4.0.1.30（2026-12-30）\n\n- 真机复审R2安全补强：kap 40101重试发token前先校验端口监听PID属主为实例PID（inspectKapListener可注入）再核SPA外壳并复核server_id，防伪造40101/SPA冒名服务骗取server.token\n\n## v4.0.1.29（2026-12-30）\n\n- 真机复审R2：修复宿主开启鉴权后/api/v1/meta无token返回401(40101)导致discoverKap永久发现失败、provider-quota-cache被清理后渠道额度行归零的问题（补40101下SPA外壳无token核验+带token复核server_id的安全重试）"
+    },
+    "pet": {
+      "version": "1.0.6",
+      "url": "https://raw.githubusercontent.com/bfjnbvf/kimi-code-monitor/main/releases/pet/kcm-pet-v1.0.6.zip",
+      "sha256": "cded4b5e5e8afb70a2670fbb0c17be37328dd0f123ac0ec38931c51512352939",
+      "changelog": "# 桌面宠物更新记录\n\n## v1.0.6（2026-12-30）\n\n- R4闸C终审整改：素材快照同样记录unreadable状态（Map值null），恢复时跳过其写回且绝不当作新增文件删除，保护快照阶段读取失败的既有素材文件\n\n## v1.0.5（2026-12-30）\n\n- 收敛复审收尾：所有非只读写库动作统一快照并回滚assets与config/pets，恢复后按恢复库重新publishPet同步客户端运行目录保持两端一致；JSON快照区分present/missing/unreadable防止读取失败误判为不存在而误删原文件\n\n## v1.0.4（2026-12-30）\n\n- R3闸C终审整改R2：install事务同时快照config.json与pets.json原始字节与存在性，saveLibrary部分写入失败时连同assets一并逐字节恢复原文件，恢复段异常隔离不掩盖原始错误\n\n## v1.0.3（2026-12-30）\n\n- R3闸C终审整改：managePet install全程备份assets现有文件字节快照，下载/发布/落盘任一步失败自动恢复原文件并清理新增文件，防同sourceUrl更新失败覆盖或删除已有宠物素材\n\n## v1.0.2（2026-12-30）\n\n- R3交叉复审修复：移除downloadAndAdd内部提前saveLibrary，宠物install持久化统一由managePet在publishPet成功后执行，安装失败不改写已持久化config.json/pets.json\n\n## v1.0.1（2026-12-30）\n\n- R2交叉复审修复：publishPet源素材存在照常复制保留runtime素材，源缺失仅启用时抛错（关闭可正常完成）；publishPet成功后再saveLibrary落盘config且remove素材延后删除，失败不污染持久配置\n\n## v1.0.0（2026-12-18）\n\n- 宠物在管理技能中作为独立组件展示，代码继续随面板运行；安装 `pet` 依赖 `panel`，面板尚未安装时需先安装面板。\n- 开启、关闭和素材库状态在更新后保持；卸载仅关闭功能并删除已下载素材。",
+      "requires": [
+        "panel"
+      ]
+    },
+    "preview": {
+      "version": "0.1.3",
+      "url": "https://raw.githubusercontent.com/bfjnbvf/kimi-code-monitor/main/releases/preview/kcm-preview-v0.1.3.zip",
+      "sha256": "9f81bf624bb8ce0e62894f83d760397f1d4742aeb4f6808ae15a8488a16437af",
+      "changelog": "# 文件预览增强更新记录\n\n## v0.1.3（2026-12-30）\n\n- R2交叉复审修复：preview适配器install在目录交换前失败时不再误删原有已安装dist/kfp旧载荷目录（published/prev存在性精确回滚）\n\n## v0.1.1（2026-12-22）\n\n- 支持在新建会话草稿页和独立文件页预览文档与媒体，不再因缺少会话 ID 误报本地服务连接失败。\n- 会话内读取工作区外的本地绝对路径失败时，自动回退到全局文件接口；文档刷新使用同一回退路径。\n- 全局读取保留鉴权头、二进制内容、中文与空格路径，以及 10 MB 确认和 50 MB 上限。\n\n## v0.1.0（2026-12-18）\n\n- 支持 DOCX、Excel、音频和视频预览及划词引用，直接融入 Kimi Code 原生右侧预览面板；原生预览提示文件过大时同样由本组件接管显示。\n- 文档不超过 10 MB 时自动完整预览，10–50 MB 经用户确认后加载，超过 50 MB 默认使用系统应用打开；未声明长度的下载按流式阈值中止。\n- 音频和视频通过本机下载端点流式播放，不再为生成 Blob URL 完整读入文件。\n- 支持 DOCX 原格式渲染与历史版本对比（DIFF），可查看增删修订并导出带修订记录的修订稿；预览历史与设置默认保留。\n- 支持适应宽度、适应高度、实际大小与自定义缩放，窄面板下底部工具条自动切换紧凑模式。\n- 接入统一组件体系，支持独立安装、开启、关闭、更新、卸载和修复，按需安装后直接启用。"
+    },
+    "search": {
+      "version": "0.2.5",
+      "url": "https://raw.githubusercontent.com/bfjnbvf/kimi-code-monitor/main/releases/search/kcm-search-v0.2.5.zip",
+      "sha256": "7feefab2e157bd89822e2525e97a6f432c23dfa261f09e9e245f8c4a168ddae0",
+      "changelog": "# 全文搜索更新记录\n\n## v0.2.5（2026-12-30）\n\n- R2闸C终审整改R2：Windows msvcrt.locking直接锁定第0字节（锁定范围原生支持越过EOF），删除预写b0消除双进程首启初始化写冲突\n\n## v0.2.4（2026-12-30）\n\n- R2闸C终审整改：ensure_token在Windows无fcntl时使用msvcrt.locking实现跨进程排他锁（lseek(0)归位+文件字节初始化+安全解锁），保证多进程并发获取同一非空token\n\n## v0.2.3（2026-12-30）\n\n- R2交叉复审安全修复：ensure_token加跨进程flock锁内非空生成/复用杜绝空token文件退化鉴权绕过，service与supervisor接口层强制非空token校验\n\n## v0.2.2（2026-12-30）\n\n- 闸C复审：config-hooks锁改用内核flock跨语言互斥与兼容目录外壳（保留0.2.1的FTS5 NUL、前端重试与原子写修复）\n\n## v0.2.0（2026-12-21）\n\n- **会话自愈**：安装/开启时自动向用户 `config.toml` 注册带标记的 `SessionStart` 钩子（调用运行目录中的 `ensure.py`），客户端升级、重启或系统关机后首次打开时，会话一恢复即自动拉起搜索服务，不再需要手动修复；关闭/卸载时按标记自动摘除钩子，钩子健康时仅一次本机探测，无周期性开销。\n- 新增随包分发的 `ensure.py` 自愈入口（幂等，任何失败静默放行，不阻塞会话）。\n- 关闭组件时同步移除自愈钩子，避免关闭期间被钩子重新拉起服务。\n\n## v0.1.0（2026-12-18）\n\n- 在 `⌘K` 原生搜索面板中支持按搜索范围、时间、会话状态和消息角色筛选，搜索全部历史对话内容。\n- 结果提供命中摘要、关键词高亮与分页加载，英文单词按词边界匹配。\n- 接入统一组件体系，支持独立安装、开启、关闭、更新、卸载和修复；按需安装后直接启用。\n- 使用本地只读索引与按需唤醒的本地服务，不修改源会话数据。\n- 支持 Windows Python 解释器选择、进程识别与保活；安装前验证 Python 3.9+、SQLite FTS5 trigram 和本地服务，失败时不写入启用状态。\n- 标题与正文均支持无序多关键词匹配；补充索引、鉴权、前端渲染和组件生命周期回归测试。"
+    }
+  }
+}

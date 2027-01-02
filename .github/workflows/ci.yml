@@ -1,0 +1,85 @@
+# CI：push / PR 上跑 eslint 与全部测试。
+# 测试本身包含发版与版本锁守卫（见 tests/release-sync.test.js 等），无需额外版本检查步骤。
+# 本仓库 releases/ 下仅当前发行版本引用的 zip 入库跟踪；npm test 前需先准备 preview 依赖与桌面补丁载荷。
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支的新推送取消上一轮未跑完的任务
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装根依赖
+        run: npm ci
+
+      - name: 安装 preview 子项目依赖
+        run: npm ci --prefix components/preview
+
+      - name: 构建桌面补丁载荷（供 adapter 等测试读取 dist-patch）
+        run: npm run pack:patch
+
+      - name: eslint
+        run: npm run lint
+
+      - name: 构建 + 测试
+        run: npm test
+
+      - name: 仓库内 releases 产物校验（已提交的 zip 与 releases/SHA256SUMS）
+        run: shasum -a 256 -c releases/SHA256SUMS
+
+      # 发行包可构建性检查（桌面补丁 / CLI HUD / 组件与技能包）
+      - name: 打包产物可构建性（桌面补丁 / CLI HUD / 组件与技能）
+        run: |
+          npm run pack
+          npm run pack:patch
+          for pattern in 'kimi-code-monitor-skill-v*.zip' 'kimi-code-monitor-desktop-v*.zip' 'kimi-code-monitor-cli-v*.zip'; do
+            for f in $pattern; do
+              test -s "$f"
+              unzip -t "$f" >/dev/null
+            done
+          done
+          test -s SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+
+  # Windows 链路：install.cmd 的 node 分支 + 借客户端 Node 的分支 + 技能 run.cmd 路径解析
+  # （ELECTRON_RUN_AS_NODE 是「零依赖安装」唯一无法在 macOS 上验证的前提，
+  # 用 electron 包的真二进制在这里验证）
+  install-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖（electron 用于验证客户端自带运行时分支）
+        run: |
+          npm ci
+          npm install electron --no-save
+          # postinstall 的二进制下载可能异步未完成；显式跑一次（幂等）并校验 exe 就位
+          node node_modules/electron/install.js
+          node -e "const fs=require('fs'),p=require('electron');if(!fs.existsSync(p))throw new Error('electron exe 缺失: '+p);console.log('electron exe OK:',p)"
+
+      - name: 构建面板产物
+        run: npm run build
+
+      - name: Windows 链路（install.cmd 双分支 + 卸载 + 技能 run.cmd 路径）
+        run: node tests/windows-install.cjs
